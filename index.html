@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Aplikasi Bahan Ajar UT - Tugas 3</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <h1>Aplikasi Bahan Ajar</h1>
+        <nav>
+          <button
+            @click="activeTab = 'stok'"
+            :class="{ 'active': activeTab === 'stok' }"
+          >
+            Stok
+          </button>
+          <button
+            @click="activeTab = 'tracking'"
+            :class="{ 'active': activeTab === 'tracking' }"
+          >
+            Tracking
+          </button>
+          <button
+            @click="activeTab = 'order'"
+            :class="{ 'active': activeTab === 'order' }"
+          >
+            Order
+          </button>
+        </nav>
+      </header>
+
+      <main class="container">
+        <!-- Tab Stok -->
+        <div v-if="activeTab === 'stok'">
+          <ba-stock-filters
+            :filters="stockFilters"
+            :upbjj-list="data.upbjjList"
+            :kategori-list="filteredKategoriList"
+            @filter-change="updateFilters"
+            @reset-filters="resetFilters"
+          ></ba-stock-filters>
+          <button @click="showAddForm" class="button button-primary">
+            <i class="fas fa-plus"></i> Tambah Bahan Ajar
+          </button>
+          <ba-stock-table
+            :items="filteredStock"
+            :on-edit="editItem"
+            :on-delete="confirmDelete"
+          ></ba-stock-table>
+          <app-modal v-if="showModal" @close="closeModal">
+            <ba-stock-form
+              :item="selectedItem"
+              :upbjj-list="data.upbjjList"
+              :kategori-list="data.kategoriList"
+              @form-submit="saveItem"
+            ></ba-stock-form>
+          </app-modal>
+        </div>
+
+        <!-- Tab Tracking -->
+        <div v-if="activeTab === 'tracking'">
+          <do-tracking :tracking-items="data.tracking"></do-tracking>
+          <button @click="showDoForm = true" class="button button-primary">
+            <i class="fas fa-plus"></i> Tambah Delivery Order
+          </button>
+          <app-modal v-if="showDoForm" @close="showDoForm = false">
+            <do-form
+              v-if="showDoForm"
+              :do-number="doNumber"
+              :paket-list="data.paket"
+              :pengiriman-list="data.pengirimanList"
+              @submit="addDo"
+            ></do-form>
+          </app-modal>
+        </div>
+
+        <!-- Tab Order (Progress) -->
+        <div v-if="activeTab === 'order'">
+          <h2>Pilih DO untuk Tambah Progress Perjalanan</h2>
+          <table class="table-section">
+            <thead>
+              <tr>
+                <th>Nomor DO</th>
+                <th>NIM</th>
+                <th>Nama</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="item in trackingAsArray" :key="item.nomor">
+                <td>{{ item.nomor }}</td>
+                <td>{{ item.nim }}</td>
+                <td>{{ item.nama }}</td>
+                <td>
+                  <button
+                    @click="selectDoForProgress(item)"
+                    class="button button-sm button-primary"
+                  >
+                    <i class="fas fa-plus"></i> Tambah Progress
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div
+            v-if="selectedDoForProgress"
+            class="form-section"
+            style="margin-top: 30px"
+          >
+            <h3>Tambah Progress untuk DO: {{ selectedDoForProgress.nomor }}</h3>
+            <do-progress
+              :selected-do="selectedDoForProgress"
+              @add-progress="addProgress"
+            ></do-progress>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+    <script src="js/filter.js"></script>
+    <script src="js/services/api.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/components/app-modal.js"></script>
+    <script src="js/components/status-badge.js"></script>
+    <script src="js/components/ba-stock-table.js"></script>
+    <script src="js/components/ba-stock-filters.js"></script>
+    <script src="js/components/ba-stock-form.js"></script>
+    <script src="js/components/do-tracking.js"></script>
+    <script src="js/components/do-form.js"></script>
+    <script src="js/components/do-progress.js"></script>
+  </body>
+</html>
